@@ -6,6 +6,14 @@ import { useState } from "react";
 
 function App() {
   const [cart, setCart] = useState([]);
+
+  const isEmpty = cart.length === 0;
+  //calcular el total del carrito
+  //reduce es un metodo de array que permite iterar sobre un array y acumular un valor
+  //recibe dos parametros, el primero es una funcion que recibe dos parametros, el segundo es el valor inicial del acumulador
+  //el primer parametro de la funcion es el acumulador, el segundo es el elemento actual del array
+  //el valor inicial del acumulador es 0 se le pasa como segundo parametro de reduce
+
   return (
     <>
       <Header cart={cart} setCart={setCart} />
