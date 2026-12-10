@@ -16,7 +16,7 @@ function Guitar({ guitar, cart, setCart }) {
   };
   return (
     <>
-      <div className="col-md-6 col-lg-4 my-4 row align-items-center">
+      <div className="col-md-6 col-lg-4 my-4 row align-items-center guitar p-3 br-10 shadow-xl  ">
         <div className="col-4">
           <img
             className="img-fluid"

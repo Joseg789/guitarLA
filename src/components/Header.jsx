@@ -1,5 +1,8 @@
+import { useMemo } from "react";
+
 function Header({ cart, setCart }) {
-  const isEmpty = () => cart.length === 0; //funcion PORQUE SI NO FUNCIONA EL CART.LENGTH === 0, NO SE PORQUE, PERO SI FUNCIONA CON UNA FUNCION
+  //useMemo es un hook que memoriza el valor de una variable, para que no se vuelva a calcular cada vez que se renderiza el componente
+  const isEmpty = useMemo(() => cart.length === 0, [cart]); //funcion PORQUE SI NO FUNCIONA EL CART.LENGTH === 0, NO SE PORQUE, PERO SI FUNCIONA CON UNA FUNCION
   const deleteFromCart = (guitar) => {
     const filterGuitars = cart.filter((item) => item.id !== guitar.id); //filtramos las guitarras
     setCart(filterGuitars);
@@ -26,10 +29,12 @@ function Header({ cart, setCart }) {
     setCart([]);
   };
 
-  const cartTotal = cart.reduce(
-    (total, guitar) => total + guitar.quantity * guitar.price,
-    0,
-  );
+  const cartTotal = useMemo(() => {
+    return cart.reduce(
+      (total, guitar) => total + guitar.quantity * guitar.price,
+      0,
+    );
+  }, [cart]);
 
   return (
     <>
@@ -54,8 +59,10 @@ function Header({ cart, setCart }) {
                 />
 
                 <div id="carrito" className="bg-white p-3">
-                  {isEmpty() ? (
-                    <p className="text-center">El carrito esta vacio</p>
+                  {isEmpty ? (
+                    <p className="text-center fw-bold fs-5 m-0 bg-light p-3 br-10">
+                      El carrito esta vacio
+                    </p>
                   ) : (
                     <>
                       <table className="w-100 table">
@@ -69,55 +76,47 @@ function Header({ cart, setCart }) {
                           </tr>
                         </thead>
                         <tbody>
-                          {isEmpty() ? (
-                            <tr>
-                              <td colSpan="5" className="text-center">
-                                El carrito esta vacio
+                          {cart.map((guitar) => (
+                            <tr key={guitar.id + Math.random()}>
+                              <td>
+                                <img
+                                  className="img-fluid"
+                                  src={`/img/${guitar.image}.jpg`}
+                                  alt="imagen guitarra"
+                                />
+                              </td>
+                              <td>{guitar.name}</td>
+                              <td className="fw-bold">${guitar.price}</td>
+                              <td className="flex align-items-start gap-4">
+                                <button
+                                  type="button"
+                                  className="btn btn-dark"
+                                  onClick={() => decrementQuantity(guitar)}
+                                  disabled={guitar.quantity < 2}
+                                >
+                                  -
+                                </button>
+                                {guitar.quantity}
+                                <button
+                                  type="button"
+                                  className="btn btn-dark"
+                                  onClick={() => incrementQuantity(guitar)}
+                                  disabled={guitar.quantity === 10}
+                                >
+                                  +
+                                </button>
+                              </td>
+                              <td>
+                                <button
+                                  className="btn btn-danger"
+                                  type="button"
+                                  onClick={() => deleteFromCart(guitar)}
+                                >
+                                  X
+                                </button>
                               </td>
                             </tr>
-                          ) : (
-                            cart.map((guitar) => (
-                              <tr key={guitar.id + Math.random()}>
-                                <td>
-                                  <img
-                                    className="img-fluid"
-                                    src={`/img/${guitar.image}.jpg`}
-                                    alt="imagen guitarra"
-                                  />
-                                </td>
-                                <td>{guitar.name}</td>
-                                <td className="fw-bold">${guitar.price}</td>
-                                <td className="flex align-items-start gap-4">
-                                  <button
-                                    type="button"
-                                    className="btn btn-dark"
-                                    onClick={() => decrementQuantity(guitar)}
-                                    disabled={guitar.quantity < 2}
-                                  >
-                                    -
-                                  </button>
-                                  {guitar.quantity}
-                                  <button
-                                    type="button"
-                                    className="btn btn-dark"
-                                    onClick={() => incrementQuantity(guitar)}
-                                    disabled={guitar.quantity === 10}
-                                  >
-                                    +
-                                  </button>
-                                </td>
-                                <td>
-                                  <button
-                                    className="btn btn-danger"
-                                    type="button"
-                                    onClick={() => deleteFromCart(guitar)}
-                                  >
-                                    X
-                                  </button>
-                                </td>
-                              </tr>
-                            ))
-                          )}
+                          ))}
                         </tbody>
                       </table>
                       <div className="d-flex justify-content-between align-items-center">
@@ -125,7 +124,7 @@ function Header({ cart, setCart }) {
                           Total: ${cartTotal.toFixed(2)}
                         </p>
                         <button
-                          className="btn btn-dark p-4 fw-bold fs-2 border-0 m-3  br-10"
+                          className="btn btn-dark  "
                           type="button"
                           onClick={deleteCart}
                         >
